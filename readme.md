@@ -6,6 +6,13 @@ You can install the required libraries from `requirements.txt` with:
 ```bash
 pip install -r requirements.txt
 ```
+
+To run turisty as an http server from inside the `src` directory:
+```bash
+uvicorn main:app --reload
+```
+*The webapp will be on the link given by uvicorn*
+
 To run turisty, you can simply run the `main.py` from inside the `src` directory:
 ```bash
 python.exe main.py

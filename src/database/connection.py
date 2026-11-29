@@ -26,6 +26,11 @@ def get_db(path=DEFAULT_DB_PATH):
     finally:
         conn.close()
 
+
+def get_db_dep():
+    with get_db() as conn:
+        yield conn
+
 def init_schema():
     with get_db() as conn, open(DEFAULT_SCHEMA_PATH, encoding="utf-8") as f:
         conn.executescript(f.read())
