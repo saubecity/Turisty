@@ -1,6 +1,6 @@
 # Plan de tests final — Turisty
 
-Exécution du 2026-11-26
+Exécution du 2026-11-26T16:07:59
 
 68 tests automatiques réussis : 38 conservés et 30 ajoutés. Les 30 tests ajoutés utilisent des bases temporaires. La commande `python tester.py --rapport` renouvelle la preuve détaillée dans `Resultats_tests.json`.
 

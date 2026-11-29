@@ -1,187 +1,158 @@
 from dataclasses import dataclass
-from datetime import date, datetime, timedelta
+from datetime import datetime, timedelta
 import json
-from multiprocessing import Value
-import sys
-from typing import Callable
-
+import math
 import requests
-
-from log import log_debug, log_err, log_info, log_ok, log_warn
+from log import log_info, log_ok, log_warn
 from database import connection
+
 
 @dataclass
 class DatasetMetadata:
-    sync_handler: Callable[[dict, str], None]
+    sync_handler: object
     dataset_id: str
     dataset_api: str
     cache_duration: timedelta = timedelta(hours=24)
 
-
     @property
-    def package_url(self) -> str:
-        return self.dataset_api + "action/package_show?id=" + self.dataset_id;
+    def package_url(self):
+        return self.dataset_api + 'action/package_show?id=' + self.dataset_id
 
     def get_resource(self):
-        log_info(f"Fetching dataset {self.dataset_id}")
-        response = requests.get(self.package_url)
         try:
-            response.raise_for_status()
-        except requests.HTTPError as e:
-            raise ValueError(f"{e}") from e
-
-        package = response.json()["result"]
-        log_debug(
-            f"Using package \033[1m{package['name']}\033[0m from {package['author']}"
-        )
-        resources = package["resources"]
-
-        geojson_url = None
-        for resource in resources:
-            if resource["format"].upper() == "GEOJSON":
-                geojson_url = resource["url"]
-                log_debug(
-                    f"Downloading resource \033[1m{resource['name']}\033[1m ({resource['package_id']})"
-                )
-                break
-
-        if not geojson_url:
-            raise ValueError("No valid resource format found in dataset (Required: GEOJSON)")
-
-        geojson_response = requests.get(geojson_url, stream=True)
-        data = download_with_progress(geojson_response, package["name"])
-
-        try:
-            geojson_response.raise_for_status()
-            log_ok(f"Download complete for \033[1m{package["name"]}\033[0m")
+            with requests.get(self.package_url, timeout=(5, 20)) as response:
+                response.raise_for_status()
+                payload = response.json()
+            if not isinstance(payload, dict):
+                raise ValueError('La description du jeu de données doit être un objet JSON.')
+            package = payload.get('result')
+            if not payload.get('success') or not isinstance(package, dict):
+                raise ValueError('Description du jeu de données invalide.')
+            resources = package.get('resources')
+            if not isinstance(resources, list):
+                raise ValueError('Liste des ressources absente.')
+            url = next((r.get('url') for r in resources if isinstance(r, dict)
+                        and str(r.get('format', '')).upper() == 'GEOJSON'), None)
+            if not isinstance(url, str) or not url.startswith('https://'):
+                raise ValueError('Aucune ressource GeoJSON HTTPS disponible.')
+            with requests.get(url, timeout=(5, 30), stream=True) as response:
+                response.raise_for_status()
+                data = download_with_progress(response, package.get('name', 'Montréal'))
             return json.loads(data)
-        except requests.HTTPError as e:
-            raise ValueError(f"{e}") from e
-        except json.JSONDecodeError as e:
-            raise ValueError(e) from e
+        except (requests.RequestException, json.JSONDecodeError, UnicodeDecodeError) as erreur:
+            raise ValueError('Le téléchargement des événements a échoué. Les données locales sont conservées.') from erreur
 
     def register_cache(self):
         with connection.get_db() as conn:
-            expiration = (datetime.now() + self.cache_duration).isoformat()
-            cur = conn.cursor()
-            cur.execute("""
-                INSERT INTO dataset_metadata (dataset_id, dataset_url, fetched_date, expiration_date)
-                VALUES (?, ?, ?, ?) ON CONFLICT(dataset_id) DO UPDATE SET
-                    dataset_url = excluded.dataset_url,
-                    fetched_date = excluded.fetched_date,
-                    expiration_date = excluded.expiration_date
-                """,(self.dataset_id, self.package_url, datetime.now().isoformat(), expiration))
-            conn.commit()
-            log_info(f"Created cache entry for dataset {self.dataset_id}")
+            _cache(conn, self)
 
     @property
-    def cache_expired(self) -> bool:
+    def cache_expired(self):
         with connection.get_db() as conn:
-            cur = conn.cursor()
-            cur.execute("SELECT expiration_date FROM dataset_metadata WHERE dataset_id = ?", (self.dataset_id,))
-            row = cur.fetchone()
-
-            if not row:
-                return True
-
-            return datetime.now() > datetime.fromisoformat(row["expiration_date"])
+            row = conn.execute('SELECT expiration_date FROM dataset_metadata WHERE dataset_id=?',
+                               (self.dataset_id,)).fetchone()
+        try:
+            return not row or datetime.now() > datetime.fromisoformat(row['expiration_date'])
+        except ValueError:
+            return True
 
     def update(self):
-        if not self.cache_expired:
-            return
-
-        log_info(f"Cache for dataset {self.dataset_id} is expired, updating")
-        self.register_cache()
-        self.sync_handler(self.get_resource(), self.dataset_id)
+        if self.cache_expired:
+            payload = self.get_resource()
+            # Le cache ne devient valide qu'après la réussite du traitement.
+            self.sync_handler(payload, self.dataset_id)
+            self.register_cache()
 
     def sync(self):
         self.update()
 
 
+def _cache(conn, dataset):
+    maintenant = datetime.now()
+    conn.execute('''INSERT INTO dataset_metadata VALUES (?,?,?,?)
+        ON CONFLICT(dataset_id) DO UPDATE SET dataset_url=excluded.dataset_url,
+        fetched_date=excluded.fetched_date,expiration_date=excluded.expiration_date''',
+        (dataset.dataset_id, dataset.package_url, maintenant.isoformat(),
+         (maintenant + dataset.cache_duration).isoformat()))
 
-def download_with_progress(response, name) -> bytes:
-    """ adds a download progress for debugging"""
-    downloaded_size = 0
-    chunks = []
-    last_logged_mb = 0
 
+def download_with_progress(response, name):
+    chunks, taille = [], 0
     for chunk in response.iter_content(chunk_size=8192):
-        if chunk:
-          chunks.append(chunk)
-          downloaded_size += len(chunk)
-          downloaded_mb = downloaded_size / (1024 * 1024)
-          if downloaded_mb - last_logged_mb >= 0.1 or downloaded_size == len(chunk):
-              log_debug(f"Downloading \033[1m{name}\033[0m: \033[1m{downloaded_mb:.2f}\033[0m MB received\r", end="")
-              last_logged_mb = downloaded_mb
-
-    sys.stdout.write("\n")
-
-    return b"".join(chunks)
+        taille += len(chunk)
+        if taille > 30 * 1024 * 1024:
+            raise ValueError('La ressource dépasse la limite de 30 Mo.')
+        chunks.append(chunk)
+    return b''.join(chunks)
 
 
-def general_sync_handler(geojson: dict, dataset_id: str):
+def _nombre(value, minimum, maximum):
+    if isinstance(value, bool):
+        return None
+    try:
+        value = float(value)
+        return value if math.isfinite(value) and minimum <= value <= maximum else None
+    except (ValueError, TypeError):
+        return None
+
+
+def general_sync_handler(geojson, dataset_id):
+    if not isinstance(geojson, dict) or not isinstance(geojson.get('features'), list):
+        raise ValueError('La ressource ne contient pas une liste GeoJSON valide.')
+    rows = []
+    for feature in geojson['features']:
+        p = feature.get('properties') if isinstance(feature, dict) else None
+        if not isinstance(p, dict) or not isinstance(p.get('titre'), str) or not p['titre'].strip():
+            continue
+        debut, fin = p.get('date_debut'), p.get('date_fin')
+        if not isinstance(debut, str) or not isinstance(fin, str):
+            continue
+        try:
+            start = datetime.fromisoformat(debut.replace('Z', '+00:00')).date()
+            end = datetime.fromisoformat(fin.replace('Z', '+00:00')).date()
+        except ValueError:
+            continue
+        if end < start:
+            continue
+        cout = p.get('cout')
+        prix = 0 if isinstance(cout, str) and cout.strip().upper() == 'GRATUIT' else None
+        geometry = feature.get('geometry') or {}
+        coords = geometry.get('coordinates') if isinstance(geometry, dict) else None
+        lat, lon = p.get('lat'), p.get('long')
+        if isinstance(geometry, dict) and geometry.get('type') == 'Point' and isinstance(coords, list) and len(coords) >= 2:
+            lon, lat = coords[:2]
+        categorie = p.get('type_evenement')
+        if not isinstance(categorie, str) or categorie.strip().lower() in ('', 'nan'):
+            categorie = 'Autre'
+        description = p.get('description') if isinstance(p.get('description'), str) else None
+        adresse = p.get('adresse') if isinstance(p.get('adresse'), str) else None
+        rows.append((p['titre'].strip(), description, categorie, start.isoformat(), end.isoformat(), prix,
+                     _nombre(lat, -90, 90), _nombre(lon, -180, 180), dataset_id, adresse))
+    if not rows:
+        raise ValueError('Aucun événement valide reçu. Les données locales sont conservées.')
     with connection.get_db() as conn:
-        features = geojson["features"]
-        total = len(features) - 1
-        cur = conn.cursor()
-
-        for index, feature in enumerate(features):
-            properties = feature["properties"]
-            price = None
-            if properties["cout"].upper() == "GRATUIT": price = 0
-
-
-            cur.execute(
-                """
-                INSERT INTO Attraction (
-                    NameAttraction, Description, TypeAttraction, date_debut, date_fin,
-                    PrixAttraction, Latitude, Longitude, dataset_id
-                )
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-                ON CONFLICT(NameAttraction, date_debut, dataset_id) DO UPDATE SET
-                    Description = excluded.Description,
-                    date_fin = excluded.date_fin,
-                    TypeAttraction = excluded.TypeAttraction,
-                    PrixAttraction = excluded.PrixAttraction,
-                    Latitude = excluded.Latitude,
-                    Longitude = excluded.Longitude,
-                    dataset_id = excluded.dataset_id
-            """,
-                (
-                    properties["titre"],
-                    properties["description"],
-                    properties["type_evenement"],
-                    properties["date_debut"],
-                    properties["date_fin"],
-                    price,
-                    properties["lat"],
-                    properties["long"],
-                    dataset_id,
-                ),
-            )
-
-            log_info(f"Updating dataset {dataset_id}: \033[1m{index}/{total}\033[0m features updated\r", end="")
-
-        sys.stdout.write("\n")
-        conn.commit()
-        log_ok(f"Dataset \033[1m{dataset_id}\033[0m updated")
+        conn.execute('''INSERT OR IGNORE INTO dataset_metadata VALUES (?,?,?,?)''',
+                     (dataset_id, 'https://donnees.montreal.ca/', datetime.now().isoformat(), '1970-01-01'))
+        conn.executemany('''INSERT INTO Attraction
+            (NameAttraction,Description,TypeAttraction,date_debut,date_fin,PrixAttraction,
+             Latitude,Longitude,dataset_id,AdresseAttraction) VALUES (?,?,?,?,?,?,?,?,?,?)
+            ON CONFLICT(NameAttraction,date_debut,dataset_id) DO UPDATE SET
+            Description=excluded.Description,TypeAttraction=excluded.TypeAttraction,
+            date_fin=excluded.date_fin,PrixAttraction=excluded.PrixAttraction,
+            Latitude=excluded.Latitude,Longitude=excluded.Longitude,AdresseAttraction=excluded.AdresseAttraction''', rows)
+    log_ok(f'{len(rows)} événements synchronisés.')
 
 
-
-datasets = [
-    DatasetMetadata(
-        dataset_id="6a4cbf2c-c9b7-413a-86b1-e8f7081e2578",
-        dataset_api="https://donnees.montreal.ca/api/3/",
-        cache_duration=timedelta(days=2),
-        sync_handler=general_sync_handler
-    ),
-]
+datasets = [DatasetMetadata(general_sync_handler, '6a4cbf2c-c9b7-413a-86b1-e8f7081e2578',
+                            'https://donnees.montreal.ca/api/3/', timedelta(days=2))]
 
 
 def sync():
+    erreurs = []
     for dataset in datasets:
         try:
             dataset.sync()
-        except ValueError as e:
-            log_err(f"Failed to sync {dataset.dataset_id}: {e}")
-            log_warn(f"Skipping update for dataset {dataset.dataset_id}")
+        except (ValueError, requests.RequestException) as erreur:
+            erreurs.append(str(erreur))
+            log_warn(str(erreur))
+    return erreurs

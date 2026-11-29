@@ -1,0 +1,280 @@
+{
+  "execution": "2026-11-26T16:07:59",
+  "nombre": 68,
+  "echecs": 0,
+  "erreurs": 0,
+  "tests": [
+    {
+      "test": "test_catalogue.TestCatalogue.test_aucun_resultat",
+      "verdict": "RÉUSSI"
+    },
+    {
+      "test": "test_catalogue.TestCatalogue.test_budget_a_la_limite",
+      "verdict": "RÉUSSI"
+    },
+    {
+      "test": "test_catalogue.TestCatalogue.test_budget_negatif",
+      "verdict": "RÉUSSI"
+    },
+    {
+      "test": "test_catalogue.TestCatalogue.test_budget_non_numerique",
+      "verdict": "RÉUSSI"
+    },
+    {
+      "test": "test_catalogue.TestCatalogue.test_catalogue_vide",
+      "verdict": "RÉUSSI"
+    },
+    {
+      "test": "test_catalogue.TestCatalogue.test_champs_facultatifs_absents",
+      "verdict": "RÉUSSI"
+    },
+    {
+      "test": "test_catalogue.TestCatalogue.test_entrees_invalides",
+      "verdict": "RÉUSSI"
+    },
+    {
+      "test": "test_catalogue.TestCatalogue.test_filtrage_ne_modifie_pas_catalogue",
+      "verdict": "RÉUSSI"
+    },
+    {
+      "test": "test_catalogue.TestCatalogue.test_filtrer_interet_avec_budget_et_categorie",
+      "verdict": "RÉUSSI"
+    },
+    {
+      "test": "test_catalogue.TestCatalogue.test_filtrer_interet_gastronomie",
+      "verdict": "RÉUSSI"
+    },
+    {
+      "test": "test_catalogue.TestCatalogue.test_filtrer_interet_inexistant",
+      "verdict": "RÉUSSI"
+    },
+    {
+      "test": "test_catalogue.TestCatalogue.test_filtrer_interet_multiple",
+      "verdict": "RÉUSSI"
+    },
+    {
+      "test": "test_catalogue.TestCatalogue.test_interet_sous_forme_de_chaine",
+      "verdict": "RÉUSSI"
+    },
+    {
+      "test": "test_catalogue.TestCatalogue.test_plusieurs_filtres",
+      "verdict": "RÉUSSI"
+    },
+    {
+      "test": "test_catalogue.TestCatalogue.test_prix_inconnu_avec_budget",
+      "verdict": "RÉUSSI"
+    },
+    {
+      "test": "test_catalogue.TestCatalogue.test_prix_inconnu_sans_budget",
+      "verdict": "RÉUSSI"
+    },
+    {
+      "test": "test_catalogue.TestCatalogue.test_tous_les_ages_compatibles_avec_une_tranche",
+      "verdict": "RÉUSSI"
+    },
+    {
+      "test": "test_catalogue.TestCatalogue.test_trouver_lieu_existant",
+      "verdict": "RÉUSSI"
+    },
+    {
+      "test": "test_catalogue.TestCatalogue.test_trouver_lieu_inexistant",
+      "verdict": "RÉUSSI"
+    },
+    {
+      "test": "test_catalogue_repository.TestCatalogueRepository.test_attractions_ont_les_champs_attendus",
+      "verdict": "RÉUSSI"
+    },
+    {
+      "test": "test_catalogue_repository.TestCatalogueRepository.test_charger_catalogue_retourne_une_liste",
+      "verdict": "RÉUSSI"
+    },
+    {
+      "test": "test_catalogue_repository.TestCatalogueRepository.test_identifiants_sont_des_chaines",
+      "verdict": "RÉUSSI"
+    },
+    {
+      "test": "test_catalogue_repository.TestCatalogueRepository.test_interets_sont_attribues_au_catalogue",
+      "verdict": "RÉUSSI"
+    },
+    {
+      "test": "test_catalogue_repository.TestCatalogueRepository.test_type_absent_retourne_une_liste_vide",
+      "verdict": "RÉUSSI"
+    },
+    {
+      "test": "test_catalogue_repository.TestCatalogueRepository.test_type_cuisine_correspond_a_gastronomie",
+      "verdict": "RÉUSSI"
+    },
+    {
+      "test": "test_catalogue_repository.TestCatalogueRepository.test_type_inconnu_retourne_une_liste_vide",
+      "verdict": "RÉUSSI"
+    },
+    {
+      "test": "test_catalogue_repository.TestCatalogueRepository.test_type_sport_correspond_a_deux_interets",
+      "verdict": "RÉUSSI"
+    },
+    {
+      "test": "test_final.TestApplicationFinale.test_F01_page_et_routes",
+      "verdict": "RÉUSSI"
+    },
+    {
+      "test": "test_final.TestApplicationFinale.test_F02_demarrage_hors_ligne",
+      "verdict": "RÉUSSI"
+    },
+    {
+      "test": "test_final.TestApplicationFinale.test_F03_inscription_hachage",
+      "verdict": "RÉUSSI"
+    },
+    {
+      "test": "test_final.TestApplicationFinale.test_F04_doublon_courriel",
+      "verdict": "RÉUSSI"
+    },
+    {
+      "test": "test_final.TestApplicationFinale.test_F05_mauvais_mot_de_passe",
+      "verdict": "RÉUSSI"
+    },
+    {
+      "test": "test_final.TestApplicationFinale.test_F06_visiteur_sauvegarde_refusee",
+      "verdict": "RÉUSSI"
+    },
+    {
+      "test": "test_final.TestApplicationFinale.test_F07_sauvegarde_et_relecture",
+      "verdict": "RÉUSSI"
+    },
+    {
+      "test": "test_final.TestApplicationFinale.test_F08_programmes_prives",
+      "verdict": "RÉUSSI"
+    },
+    {
+      "test": "test_final.TestApplicationFinale.test_F09_annulation_transaction",
+      "verdict": "RÉUSSI"
+    },
+    {
+      "test": "test_final.TestApplicationFinale.test_F10_generation_valide",
+      "verdict": "RÉUSSI"
+    },
+    {
+      "test": "test_final.TestApplicationFinale.test_F11_budget_insuffisant",
+      "verdict": "RÉUSSI"
+    },
+    {
+      "test": "test_final.TestApplicationFinale.test_F12_duree_invalide",
+      "verdict": "RÉUSSI"
+    },
+    {
+      "test": "test_final.TestApplicationFinale.test_F13_personnes_invalides",
+      "verdict": "RÉUSSI"
+    },
+    {
+      "test": "test_final.TestApplicationFinale.test_F14_date_passee",
+      "verdict": "RÉUSSI"
+    },
+    {
+      "test": "test_final.TestApplicationFinale.test_F15_age_et_coordonnees_facultatives",
+      "verdict": "RÉUSSI"
+    },
+    {
+      "test": "test_final.TestApplicationFinale.test_F16_valeurs_non_finies",
+      "verdict": "RÉUSSI"
+    },
+    {
+      "test": "test_final.TestApplicationFinale.test_F17_prix_inconnu_exclu",
+      "verdict": "RÉUSSI"
+    },
+    {
+      "test": "test_final.TestApplicationFinale.test_F18_evenement_passe_exclu",
+      "verdict": "RÉUSSI"
+    },
+    {
+      "test": "test_final.TestApplicationFinale.test_F19_creation_sortie_et_demande",
+      "verdict": "RÉUSSI"
+    },
+    {
+      "test": "test_final.TestApplicationFinale.test_F20_organisateur_decision_capacite",
+      "verdict": "RÉUSSI"
+    },
+    {
+      "test": "test_final.TestApplicationFinale.test_F21_protection_csrf",
+      "verdict": "RÉUSSI"
+    },
+    {
+      "test": "test_final.TestApplicationFinale.test_F22_deconnexion",
+      "verdict": "RÉUSSI"
+    },
+    {
+      "test": "test_final.TestApplicationFinale.test_F23_persistance_apres_redemarrage",
+      "verdict": "RÉUSSI"
+    },
+    {
+      "test": "test_final.TestApplicationFinale.test_F24_reset_dossier_absent",
+      "verdict": "RÉUSSI"
+    },
+    {
+      "test": "test_final.TestApplicationFinale.test_F25_cache_echec",
+      "verdict": "RÉUSSI"
+    },
+    {
+      "test": "test_final.TestApplicationFinale.test_F26_geojson_invalide",
+      "verdict": "RÉUSSI"
+    },
+    {
+      "test": "test_final.TestApplicationFinale.test_F27_import_prix_inconnu",
+      "verdict": "RÉUSSI"
+    },
+    {
+      "test": "test_final.TestApplicationFinale.test_F28_erreur_reseau_controlee",
+      "verdict": "RÉUSSI"
+    },
+    {
+      "test": "test_final.TestApplicationFinale.test_F29_dates_affectation_non_gloutonne",
+      "verdict": "RÉUSSI"
+    },
+    {
+      "test": "test_final.TestApplicationFinale.test_F30_optimum_compare_exhaustif",
+      "verdict": "RÉUSSI"
+    },
+    {
+      "test": "test_integration_catalogue_programme.TestIntegrationCatalogueProgramme.test_budget_zero_exclut_prix_inconnu",
+      "verdict": "RÉUSSI"
+    },
+    {
+      "test": "test_integration_catalogue_programme.TestIntegrationCatalogueProgramme.test_catalogue_reel_est_charge",
+      "verdict": "RÉUSSI"
+    },
+    {
+      "test": "test_integration_catalogue_programme.TestIntegrationCatalogueProgramme.test_programme_avec_lieux_gratuits",
+      "verdict": "RÉUSSI"
+    },
+    {
+      "test": "test_integration_catalogue_programme.TestIntegrationCatalogueProgramme.test_programme_n_utilise_pas_prix_inconnu",
+      "verdict": "RÉUSSI"
+    },
+    {
+      "test": "test_integration_catalogue_programme.TestIntegrationCatalogueProgramme.test_programme_refuse_budget_negatif",
+      "verdict": "RÉUSSI"
+    },
+    {
+      "test": "test_integration_catalogue_programme.TestIntegrationCatalogueProgramme.test_programme_refuse_duree_invalide",
+      "verdict": "RÉUSSI"
+    },
+    {
+      "test": "test_integration_catalogue_programme.TestIntegrationCatalogueProgramme.test_programme_refuse_interet_inexistant",
+      "verdict": "RÉUSSI"
+    },
+    {
+      "test": "test_integration_catalogue_programme.TestIntegrationCatalogueProgramme.test_programme_respecte_budget",
+      "verdict": "RÉUSSI"
+    },
+    {
+      "test": "test_integration_catalogue_programme.TestIntegrationCatalogueProgramme.test_programme_respecte_interet",
+      "verdict": "RÉUSSI"
+    },
+    {
+      "test": "test_integration_catalogue_programme.TestIntegrationCatalogueProgramme.test_programme_respecte_tranche_age",
+      "verdict": "RÉUSSI"
+    },
+    {
+      "test": "test_integration_catalogue_programme.TestIntegrationCatalogueProgramme.test_recherche_identifiant_reel",
+      "verdict": "RÉUSSI"
+    }
+  ]
+}
